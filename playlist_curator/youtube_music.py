@@ -492,12 +492,12 @@ class YouTubeMusicService:
         )
 
     def _read_registry(self) -> dict:
-        self.profiles_dir.mkdir(parents=True, exist_ok=True)
         if self.registry_file.exists():
             registry = json.loads(self.registry_file.read_text(encoding="utf-8"))
         else:
             registry = {"active_id": None, "accounts": []}
         if self.browser_file.exists():
+            self.profiles_dir.mkdir(parents=True, exist_ok=True)
             legacy_id = uuid.uuid4().hex
             self.browser_file.replace(self._profile_file(legacy_id))
             registry["accounts"].append(

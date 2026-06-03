@@ -178,7 +178,11 @@ def logout():
 
 @bp.get("/")
 def index():
-    return render_template("index.html", credential_type=music_service().credential_type())
+    try:
+        credential_type = music_service().credential_type()
+    except Exception:
+        credential_type = None
+    return render_template("index.html", credential_type=credential_type)
 
 
 @bp.get("/healthz")
