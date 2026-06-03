@@ -120,6 +120,7 @@ def create_app(test_config=None):
             "main.register",
             "main.verify_otp",
             "main.logout",
+            "main.healthz",
         }
         if request.endpoint in public_endpoints:
             return None

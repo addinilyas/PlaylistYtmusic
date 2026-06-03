@@ -44,11 +44,7 @@ def configure_app(app):
         SMTP_USE_TLS=os.getenv("SMTP_USE_TLS", "1").lower() not in {"0", "false", "no"},
         RATE_LIMIT_ENABLED=_env_optional_bool("RATE_LIMIT_ENABLED"),
         RATE_LIMIT_STORAGE_URI=os.getenv("RATE_LIMIT_STORAGE_URI", "memory://"),
-        RATE_LIMIT_DEFAULTS=[
-            item.strip()
-            for item in os.getenv("RATE_LIMIT_DEFAULTS", "180 per minute,1800 per hour").split(",")
-            if item.strip()
-        ],
+        RATE_LIMIT_DEFAULTS=os.getenv("RATE_LIMIT_DEFAULTS", "180 per minute,1800 per hour"),
         SECURITY_HEADERS_ENABLED=_env_bool("SECURITY_HEADERS_ENABLED", True),
         TRUST_PROXY_HEADERS=_env_bool("TRUST_PROXY_HEADERS", deployed),
         SESSION_COOKIE_SECURE=_env_bool("SESSION_COOKIE_SECURE", deployed),

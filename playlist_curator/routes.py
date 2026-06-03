@@ -181,6 +181,11 @@ def index():
     return render_template("index.html", credential_type=music_service().credential_type())
 
 
+@bp.get("/healthz")
+def healthz():
+    return jsonify({"ok": True, "service": "playlist-curator"})
+
+
 @bp.route("/connect", methods=["GET", "POST"])
 @limiter.limit("8 per minute", methods=["POST"])
 @limiter.limit("40 per hour", methods=["POST"])
