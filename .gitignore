@@ -15,3 +15,5 @@ data/*.log
 *.sqlite3
 instance/
 *.pyc
+
+.vercel
