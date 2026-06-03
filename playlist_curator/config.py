@@ -18,6 +18,7 @@ def _env_optional_bool(name: str) -> bool | None:
 def configure_app(app):
     deployed = bool(os.getenv("VERCEL") or os.getenv("RENDER") or os.getenv("RAILWAY_ENVIRONMENT"))
     app.config.update(
+        DEPLOYED=deployed,
         SECRET_KEY=os.getenv("FLASK_SECRET_KEY", app.config["SECRET_KEY"]),
         GEMINI_API_KEY=os.getenv("GEMINI_API_KEY", ""),
         GEMINI_MODEL=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),

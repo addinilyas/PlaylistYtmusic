@@ -45,7 +45,7 @@ def create_app(test_config=None):
         app.extensions["crypto"] = CryptoBox(app.config["APP_ENCRYPTION_KEY"])
 
     from .routes import bp
-    from .auth import AuthStore, MailSettings
+    from .auth import AuthStore, MailSettings, UnavailableAuthStore
 
     def auth_store():
         database = app.extensions.get("database")
@@ -63,6 +63,8 @@ def create_app(test_config=None):
                     use_tls=app.config["SMTP_USE_TLS"],
                 ),
             )
+        if app.config.get("DEPLOYED"):
+            return UnavailableAuthStore()
         return AuthStore(
             app.config["AUTH_DIR"],
             MailSettings(

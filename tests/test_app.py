@@ -391,6 +391,31 @@ def test_csrf_token_does_not_require_existing_session_cookie(tmp_path):
     assert b"Form sudah kedaluwarsa" not in response.data
 
 
+def test_deployed_register_requires_online_database(tmp_path):
+    app = make_app(
+        tmp_path,
+        CSRF_ENABLED=False,
+        AUTH_REQUIRED=True,
+        DEPLOYED=True,
+        DATABASE_URL="",
+    )
+    client = app.test_client()
+
+    response = client.post(
+        "/register",
+        data={
+            "username": "onlineuser",
+            "password": "password123",
+            "password_confirm": "password123",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Database online belum dikonfigurasi" in response.data
+    assert b"Read-only file system" not in response.data
+
+
 def test_security_headers_are_sent(tmp_path):
     client = make_app(tmp_path).test_client()
 

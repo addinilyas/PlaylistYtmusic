@@ -109,6 +109,8 @@ DATABASE_URL=postgresql://postgres.project-ref:password@region.pooler.supabase.c
 APP_ENCRYPTION_KEY=fernet-key-untuk-enkripsi-payload
 ```
 
+Pada Vercel, `DATABASE_URL` dan `APP_ENCRYPTION_KEY` wajib diisi di **Project Settings -> Environment Variables**. Jika belum diisi, halaman register/login akan menolak dengan pesan bahwa database online belum dikonfigurasi, karena Vercel tidak dapat menyimpan user ke file lokal.
+
 Schema awal ada di `supabase_schema.sql`, tetapi aplikasi juga menjalankan schema otomatis saat start. Setelah `DATABASE_URL` dan `APP_ENCRYPTION_KEY` diisi, cek koneksi dan tabel dengan:
 
 ```powershell

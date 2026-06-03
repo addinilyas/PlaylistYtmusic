@@ -224,3 +224,34 @@ class AuthStore:
     def _write_otps(self, otps: dict) -> None:
         self.auth_dir.mkdir(parents=True, exist_ok=True)
         self.otp_file.write_text(json.dumps(otps, ensure_ascii=True, indent=2), encoding="utf-8")
+
+
+class UnavailableAuthStore:
+    MESSAGE = (
+        "Database online belum dikonfigurasi. Isi DATABASE_URL dan APP_ENCRYPTION_KEY "
+        "di Vercel Environment Variables, lalu redeploy aplikasi."
+    )
+
+    def user_by_id(self, user_id: str) -> dict | None:
+        return None
+
+    def user_by_username(self, username: str) -> dict | None:
+        return None
+
+    def user_by_email(self, email: str) -> dict | None:
+        return None
+
+    def create_user(
+        self,
+        username: str,
+        password: str,
+        password_confirm: str,
+        email: str | None = None,
+    ) -> dict:
+        raise AuthError(self.MESSAGE)
+
+    def authenticate(self, identifier: str, password: str) -> dict:
+        raise AuthError(self.MESSAGE)
+
+    def mark_login(self, user_id: str) -> None:
+        return None
