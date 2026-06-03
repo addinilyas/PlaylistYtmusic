@@ -66,6 +66,8 @@ Catatan: fallback jendela browser khusus hanya cocok untuk aplikasi lokal di kom
 
 Browser tidak mengizinkan aplikasi lokal membaca cookie YouTube Music langsung melalui redirect lintas-domain. Karena itu aplikasi membuka jendela browser khusus yang dikendalikan app, lalu membaca cookie dari sesi login di jendela tersebut. Cara ini lebih stabil daripada membaca database cookie Chrome utama yang kadang terkunci oleh Windows.
 
+Dependency untuk mode login browser lokal ada di `requirements-dev.txt`. Vercel hanya memakai `requirements.txt`, karena server online tidak dapat membuka browser lokal milik user.
+
 ### Opsi 2: Cookie Manual
 
 1. Buka **Hubungkan Akun**.

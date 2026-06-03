@@ -8,5 +8,3 @@ pydantic>=2.7,<3
 psycopg[binary]>=3.2,<4
 redis>=5,<7
 cryptography>=42,<45
-browser-cookie3>=0.20,<1
-playwright>=1.44,<2
