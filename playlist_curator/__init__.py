@@ -1,10 +1,10 @@
-import secrets
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import click
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, request, session, url_for
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from ytmusicapi import setup_oauth
 
 
@@ -77,12 +77,20 @@ def create_app(test_config=None):
 
     app.extensions["auth_store"] = auth_store
 
+    csrf_signer = URLSafeTimedSerializer(
+        app.config["SECRET_KEY"],
+        salt="playlist-curator-csrf",
+    )
+
     def csrf_token():
-        token = session.get("_csrf_token")
-        if not token:
-            token = secrets.token_urlsafe(32)
-            session["_csrf_token"] = token
-        return token
+        return csrf_signer.dumps({"form": request.endpoint or "global"})
+
+    def valid_csrf_token(token: str) -> bool:
+        try:
+            csrf_signer.loads(token, max_age=app.config["CSRF_TOKEN_MAX_AGE_SECONDS"])
+            return True
+        except (BadSignature, SignatureExpired):
+            return False
 
     app.jinja_env.globals["csrf_token"] = csrf_token
 
@@ -101,8 +109,7 @@ def create_app(test_config=None):
             return None
         if request.method == "POST" and app.config["CSRF_ENABLED"]:
             form_token = request.form.get("_csrf_token", "")
-            session_token = session.get("_csrf_token", "")
-            if not form_token or not secrets.compare_digest(form_token, session_token):
+            if not form_token or not valid_csrf_token(form_token):
                 flash("Form sudah kedaluwarsa. Muat ulang halaman dan coba lagi.", "error")
                 endpoint = request.endpoint or ""
                 if endpoint in {"main.login", "main.register"}:

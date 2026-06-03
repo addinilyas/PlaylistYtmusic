@@ -36,6 +36,7 @@ def configure_app(app):
         APP_ENCRYPTION_KEY=os.getenv("APP_ENCRYPTION_KEY", ""),
         AUTH_REQUIRED=os.getenv("AUTH_REQUIRED", "1").lower() not in {"0", "false", "no"},
         SESSION_IDLE_TIMEOUT_SECONDS=int(os.getenv("SESSION_IDLE_TIMEOUT_SECONDS", "7200")),
+        CSRF_TOKEN_MAX_AGE_SECONDS=int(os.getenv("CSRF_TOKEN_MAX_AGE_SECONDS", "7200")),
         SMTP_HOST=os.getenv("SMTP_HOST", ""),
         SMTP_PORT=int(os.getenv("SMTP_PORT", "587")),
         SMTP_USERNAME=os.getenv("SMTP_USERNAME", ""),

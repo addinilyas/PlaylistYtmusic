@@ -368,6 +368,29 @@ def test_post_is_rejected_without_csrf_token(tmp_path):
     assert "/login" in response.headers["Location"]
 
 
+def test_csrf_token_does_not_require_existing_session_cookie(tmp_path):
+    app = make_app(tmp_path, CSRF_ENABLED=True, AUTH_REQUIRED=True)
+    client = app.test_client()
+
+    page = client.get("/register")
+    token = page.text.split('name="_csrf_token" value="', 1)[1].split('"', 1)[0]
+    client.delete_cookie("session")
+
+    response = client.post(
+        "/register",
+        data={
+            "_csrf_token": token,
+            "username": "stateless",
+            "password": "password123",
+            "password_confirm": "password123",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Form sudah kedaluwarsa" not in response.data
+
+
 def test_security_headers_are_sent(tmp_path):
     client = make_app(tmp_path).test_client()
 
