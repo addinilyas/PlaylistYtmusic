@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Pilih Channel - Playlist Curator{% endblock %}
+{% block content %}
+<section class="page-heading narrow">
+  <p class="eyebrow">Verifikasi Akun</p>
+  <h1>Pilih channel yang benar</h1>
+  <p>Cookie ini dapat memuat lebih dari satu akun Google. Pilih berdasarkan identitas YouTube Music yang berhasil dibaca aplikasi.</p>
+</section>
+<section class="detected-surface">
+  <h2>{{ account_name }}</h2>
+  <p class="detected-note">{{ candidates|length }} channel terdeteksi dari sesi ini.</p>
+  <div class="detected-help">
+    <strong>Nama di atas hanya label lokal.</strong>
+    Kalau channel yang ingin dipakai tidak ada di daftar ini, cookie yang ditempel masih berasal dari browser atau profil Google lain. Klik batal, buka YouTube Music dengan akun yang benar, lalu salin cookie lagi.
+  </div>
+  <div class="detected-list">
+    {% for candidate in candidates %}
+      {% if saved_account_id %}
+        <form action="{{ url_for('main.change_google_profile', account_id=saved_account_id) }}" method="post">
+      {% else %}
+        <form action="{{ url_for('main.finish_cookie_connection') }}" method="post">
+      {% endif %}
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="authuser" value="{{ candidate.authuser }}">
+          <button class="detected-account" type="submit">
+            <span class="detected-avatar">{{ candidate.youtube_name[:1]|upper }}</span>
+            <span>
+              <strong>{{ candidate.youtube_name }}</strong>
+              {% if candidate.youtube_handle %}<small>{{ candidate.youtube_handle }}</small>{% endif %}
+            </span>
+            <span class="choose-label">Pilih</span>
+          </button>
+        </form>
+    {% endfor %}
+  </div>
+  {% if not saved_account_id %}
+    <form action="{{ url_for('main.cancel_cookie_connection') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="back-link button-link" type="submit">Batal dan hapus cookie sementara</button>
+    </form>
+  {% else %}
+    <a class="back-link" href="{{ url_for('main.connect') }}">Kembali ke daftar akun</a>
+  {% endif %}
+</section>
+{% endblock %}

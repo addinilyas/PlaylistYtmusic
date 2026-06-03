@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Register - Playlist Curator{% endblock %}
+{% block content %}
+<section class="auth-panel">
+  <p class="eyebrow">Akun Aplikasi</p>
+  <h1>Buat akun</h1>
+  <p>Untuk MVP ini, cukup buat username dan password. Verifikasi email bisa ditambahkan nanti saat platform mulai ramai.</p>
+  <form class="auth-card" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" required placeholder="contoh: addin_utama" autocomplete="username">
+    <p class="input-help">3-32 karakter. Huruf, angka, dan underscore saja.</p>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required minlength="8" placeholder="Minimal 8 karakter" autocomplete="new-password">
+
+    <label for="password_confirm">Konfirmasi Password</label>
+    <input id="password_confirm" name="password_confirm" type="password" required minlength="8" placeholder="Ulangi password" autocomplete="new-password">
+
+    <button class="button primary full" type="submit">Register dan Masuk</button>
+  </form>
+  <p class="auth-switch">Sudah punya akun? <a href="{{ url_for('main.login') }}">Login di sini</a>.</p>
+</section>
+{% endblock %}

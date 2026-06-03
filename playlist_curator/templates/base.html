@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Playlist Curator{% endblock %}</title>
+    <script>
+      (() => {
+        const storedTheme = localStorage.getItem("playlist_curator_theme");
+        const theme = storedTheme || "dark";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="{{ url_for('main.index') }}">
+          <span class="brand-mark">
+            <span></span>
+          </span>
+          <span>Playlist Curator</span>
+        </a>
+        <nav>
+          <button class="theme-toggle" type="button" data-theme-toggle>Mode</button>
+          {% if current_user %}
+            <a href="{{ url_for('main.sources', demo='1') }}">Coba Demo</a>
+            <a href="{{ url_for('main.manage_playlists') }}">Kelola Playlist</a>
+            <a class="nav-button" href="{{ url_for('main.connect') }}">Hubungkan Akun</a>
+            <form class="nav-logout" action="{{ url_for('main.logout') }}" method="post">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">{{ current_user.username }} | Logout</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('main.sources', demo='1') }}">Coba Demo</a>
+            <a href="{{ url_for('main.register') }}">Register</a>
+            <a class="nav-button" href="{{ url_for('main.login') }}">Login</a>
+          {% endif %}
+        </nav>
+      </header>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    <main>{% block content %}{% endblock %}</main>
+    <footer class="footer">addin ilyas fauzan</footer>
+    <script>
+      (() => {
+        const button = document.querySelector("[data-theme-toggle]");
+        if (!button) return;
+        const label = () => {
+          const theme = document.documentElement.dataset.theme || "light";
+          button.textContent = theme === "dark" ? "Terang" : "Gelap";
+          button.setAttribute("aria-label", `Ganti ke mode ${button.textContent}`);
+        };
+        button.addEventListener("click", () => {
+          const current = document.documentElement.dataset.theme || "light";
+          const next = current === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem("playlist_curator_theme", next);
+          label();
+        });
+        label();
+      })();
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

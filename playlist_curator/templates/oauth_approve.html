@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Izinkan Akses Google - Playlist Curator{% endblock %}
+{% block content %}
+<section class="oauth-flow">
+  <p class="eyebrow">Login Google</p>
+  <h1>Selesaikan izin di Google</h1>
+  <p class="oauth-copy">Klik tombol berikut, login ke akun YouTube Music Anda, dan setujui akses playlist.</p>
+  <a class="button google-button external" href="{{ authorization_url }}" target="_blank" rel="noreferrer">
+    <span>G</span>
+    Buka Halaman Login Google
+  </a>
+  <div class="code-panel">
+    <small>Jika diminta kode, masukkan:</small>
+    <strong>{{ user_code }}</strong>
+  </div>
+  <form action="{{ url_for('main.oauth_finish') }}" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button class="button primary" type="submit">Saya Sudah Memberi Izin</button>
+  </form>
+  <p class="fine-print">Jangan klik tombol selesai sebelum izin Google selesai. Jika terlalu cepat, kamu dapat mencoba lagi.</p>
+</section>
+{% endblock %}

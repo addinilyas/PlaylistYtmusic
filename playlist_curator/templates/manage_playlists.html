@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Kelola Playlist - Playlist Curator{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Tools akun</p>
+  <h1>Kelola playlist</h1>
+  <p>Buat playlist baru, tambahkan lagu dari link YouTube, atau hapus playlist yang sudah tidak dipakai.</p>
+  {% if active_account %}
+    <div class="using-account">
+      <span></span>
+      Menggunakan akun: <strong>{{ active_account.name }}</strong>
+      {% if active_account.youtube_name %} / {{ active_account.youtube_name }}{% endif %}
+      <a href="{{ url_for('main.connect') }}">Ganti akun</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="manager-grid">
+  <article class="manager-card">
+    <p class="eyebrow">Tambah playlist</p>
+    <h2>Buat playlist baru</h2>
+    <form action="{{ url_for('main.create_playlist') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="title">Nama playlist</label>
+      <input id="title" name="title" type="text" maxlength="150" required placeholder="Contoh: Lagu Kerja Malam">
+      <label for="description">Deskripsi <span class="optional-label">opsional</span></label>
+      <textarea id="description" name="description" rows="3" placeholder="Catatan singkat untuk playlist ini"></textarea>
+      <label for="privacy_status">Privasi</label>
+      <select id="privacy_status" name="privacy_status">
+        <option value="PRIVATE">Private</option>
+        <option value="UNLISTED">Unlisted</option>
+        <option value="PUBLIC">Public</option>
+      </select>
+      <button class="button primary full compact" type="submit">Buat Playlist</button>
+    </form>
+  </article>
+
+  <article class="manager-card">
+    <p class="eyebrow">Tambah lagu</p>
+    <h2>Masukkan lagu ke playlist</h2>
+    <form action="{{ url_for('main.add_playlist_songs') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="playlist_id">Playlist tujuan</label>
+      <select id="playlist_id" name="playlist_id" required>
+        {% for playlist in playlists %}
+          <option value="{{ playlist.playlist_id }}">{{ playlist.title }}</option>
+        {% endfor %}
+      </select>
+      <label for="song_refs">Link lagu atau video ID</label>
+      <textarea id="song_refs" name="song_refs" rows="5" required placeholder="Tempel satu atau banyak link, contoh:
+https://music.youtube.com/watch?v=dQw4w9WgXcQ
+https://youtu.be/M7FIvfx5J10"></textarea>
+      <button class="button primary full compact" type="submit" {% if not playlists %}disabled{% endif %}>Tambahkan Lagu</button>
+    </form>
+  </article>
+</section>
+
+<section class="playlist-manager">
+  <div class="manager-heading">
+    <div>
+      <p class="eyebrow">Playlist akun</p>
+      <h2>Playlist tersimpan</h2>
+    </div>
+    <a class="button secondary" href="{{ url_for('main.sources') }}">Rapikan dengan AI</a>
+  </div>
+
+  {% if playlists %}
+    <div class="managed-playlist-list">
+      {% for playlist in playlists %}
+        <article class="managed-playlist-row">
+          <span class="music-icon"></span>
+          <div>
+            <h3>{{ playlist.title }}</h3>
+            <p>
+              {% if playlist.count is not none %}
+                {{ playlist.count }} lagu
+              {% else %}
+                Jumlah lagu belum terbaca
+              {% endif %}
+            </p>
+          </div>
+          <div class="managed-actions">
+            <a class="small-button" href="https://music.youtube.com/playlist?list={{ playlist.playlist_id }}" target="_blank" rel="noreferrer">Buka</a>
+            <form action="{{ url_for('main.delete_playlist', playlist_id=playlist.playlist_id) }}" method="post" onsubmit="return confirm('Hapus playlist ini dari YouTube Music?');">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <label class="danger-check">
+                <input type="checkbox" name="confirmed" value="yes" required>
+                hapus
+              </label>
+              <button class="small-button danger" type="submit">Hapus</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>Belum ada playlist yang terbaca</h3>
+      <p>Buat playlist pertama dari form di atas, lalu halaman ini akan menampilkannya.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Review Draft - Playlist Curator{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Langkah 3</p>
+  <h1>Konfirmasi playlist tujuan</h1>
+  <p>Sumber: <strong>{{ draft.source_title }}</strong> &middot; {{ draft.tracks|length }} lagu</p>
+  <p class="notice">{{ draft.classification_note }}</p>
+</section>
+<form class="review-form" action="{{ url_for('main.publish', draft_id=draft.id) }}" method="post">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="demo" value="{{ '1' if demo else '0' }}">
+  <div class="genre-grid">
+    {% for genre, tracks in groups.items() %}
+      <section class="genre-card">
+        <div class="genre-title">
+          <div>
+            <p class="genre-label">Saran Genre</p>
+            <h2>{{ genre }}</h2>
+          </div>
+          <span>{{ tracks|length }} lagu</span>
+        </div>
+        <label for="name-{{ loop.index }}">Nama playlist (opsional untuk diubah)</label>
+        <input id="name-{{ loop.index }}" type="text" name="playlist_name_{{ genre }}" value="{{ genre }}" maxlength="150">
+        <p class="input-help">Nama rekomendasi sudah dipilih. Ubah hanya bila ingin nama custom.</p>
+        <ul class="track-list">
+          {% for track in tracks %}
+            <li>
+              <strong>{{ track.title }}</strong>
+              <span>{{ track.artist }}{% if track.album %} &middot; {{ track.album }}{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </div>
+  <div class="publish-box">
+    <label class="confirmation">
+      <input type="checkbox" name="confirmed" value="yes" required>
+      <span>Saya setuju membuat atau menambahkan lagu ke playlist dengan nama rekomendasi atau nama custom yang saya isi.</span>
+    </label>
+    <button class="button primary" type="submit">{% if demo %}Simulasikan Pembuatan{% else %}Buat Playlist Saya{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

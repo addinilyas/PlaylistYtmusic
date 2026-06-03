@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Pilih Playlist - Playlist Curator{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Langkah 2</p>
+  <h1>Pilih playlist yang ingin dirapikan</h1>
+  {% if demo %}
+    <p class="demo-banner">Mode demo aktif. Tidak ada akun atau playlist sungguhan yang disentuh.</p>
+  {% else %}
+    <p>Sistem akan membaca seluruh lagu dari sumber yang dipilih, kemudian meminta Gemini menyarankan kategori genre.</p>
+    {% if active_account %}
+      <div class="using-account">
+        <span></span>
+        Menggunakan akun: <strong>{{ active_account.name }}</strong>
+        {% if active_account.youtube_name %} / {{ active_account.youtube_name }}{% endif %}
+        <a href="{{ url_for('main.connect') }}">Ganti akun</a>
+        <a href="{{ url_for('main.manage_playlists') }}">Kelola playlist</a>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+<form class="playlist-picker" action="{{ url_for('main.analyze') }}" method="post">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="demo" value="{{ '1' if demo else '0' }}">
+  <div class="playlist-list">
+    {% for playlist in playlists %}
+      <label class="playlist-option">
+        <input type="radio" name="source_id" value="{{ playlist.playlist_id }}" {% if loop.first %}checked{% endif %}>
+        <span class="music-icon"></span>
+        <span class="option-title">{{ playlist.title }}</span>
+        {% if playlist.count is not none %}<span class="option-count">{{ playlist.count }} lagu</span>{% endif %}
+      </label>
+    {% endfor %}
+  </div>
+  <div class="center-actions">
+    <button class="button primary" type="submit">Analisis Playlist</button>
+  </div>
+</form>
+{% endblock %}

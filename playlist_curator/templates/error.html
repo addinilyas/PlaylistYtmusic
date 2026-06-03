@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Playlist Curator{% endblock %}
+{% block content %}
+<section class="done-panel">
+  <p class="eyebrow">{{ eyebrow }}</p>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="button secondary" href="{{ url_for('main.index') }}">Kembali ke Beranda</a>
+</section>
+{% endblock %}

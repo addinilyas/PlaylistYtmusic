@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Login - Playlist Curator{% endblock %}
+{% block content %}
+<section class="auth-panel">
+  <p class="eyebrow">Masuk Aplikasi</p>
+  <h1>Masuk ke akun</h1>
+  <p>Masukkan username dan password untuk membuka workspace playlist Anda.</p>
+  <form class="auth-card" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" required placeholder="username" autocomplete="username">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required placeholder="password" autocomplete="current-password">
+
+    <button class="button primary full" type="submit">Login</button>
+  </form>
+  <p class="auth-switch">Belum punya akun? <a href="{{ url_for('main.register') }}">Register di sini</a>.</p>
+</section>
+{% endblock %}
