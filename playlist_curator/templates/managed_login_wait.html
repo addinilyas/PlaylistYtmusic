@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Menunggu Login - Playlist Curator{% endblock %}
+{% block content %}
+<section class="oauth-flow">
+  <p class="eyebrow">Login YouTube Music</p>
+  <h1>Selesaikan login di jendela baru</h1>
+  <p class="oauth-copy">
+    Aplikasi sudah membuka jendela {{ channel|upper }} khusus. Login Google di jendela itu seperti biasa.
+    Setelah cookie YouTube Music terbaca, jendela login akan ditutup dan halaman ini lanjut otomatis.
+  </p>
+  <div class="code-panel">
+    <small>Status</small>
+    <strong id="managed-login-status">MENUNGGU LOGIN</strong>
+  </div>
+  <p class="fine-print" id="managed-login-help">
+    Jangan tutup jendela login sebelum berhasil. Jika jendela tidak muncul, klik tombol buka ulang di bawah.
+  </p>
+  <div class="actions center-inline">
+    <form action="{{ url_for('main.managed_login_open') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="button primary" type="submit">Buka Ulang Jendela Login</button>
+    </form>
+    <form action="{{ url_for('main.managed_login_cancel') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="button secondary" type="submit">Batalkan</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const statusEl = document.querySelector("#managed-login-status");
+    const helpEl = document.querySelector("#managed-login-help");
+
+    const poll = async () => {
+      try {
+        const response = await fetch("{{ url_for('main.managed_login_status') }}", {
+          cache: "no-store"
+        });
+        const payload = await response.json();
+
+        if (payload.ready && payload.url) {
+          statusEl.textContent = "LOGIN TERBACA";
+          window.location.href = payload.url;
+          return;
+        }
+
+        if (payload.error) {
+          statusEl.textContent = "BELUM TERBACA";
+          helpEl.textContent = payload.error;
+        }
+      } catch (error) {
+        statusEl.textContent = "MENUNGGU ULANG";
+        helpEl.textContent = "Belum bisa mengecek status login. Aplikasi akan mencoba lagi.";
+      }
+
+      window.setTimeout(poll, 2500);
+    };
+
+    window.setTimeout(poll, 1500);
+  })();
+</script>
+{% endblock %}

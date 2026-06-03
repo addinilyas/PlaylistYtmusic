@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Playlist Curator - Rapikan musikmu{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">AI Playlist Organizer</p>
+    <h1>Playlist rapi, tanpa ribet.</h1>
+    <p class="lead">Rapikan YouTube Music dengan bantuan AI. Pilih playlist, review genre, lalu publish hanya setelah kamu setuju.</p>
+    <div class="actions">
+      {% if credential_type %}
+        <a class="button primary" href="{{ url_for('main.sources') }}">Pilih Playlist</a>
+        <a class="button secondary" href="{{ url_for('main.manage_playlists') }}">Kelola Playlist</a>
+      {% else %}
+        <a class="button primary" href="{{ url_for('main.connect') }}">Hubungkan YouTube Music</a>
+        <a class="button secondary" href="{{ url_for('main.sources', demo='1') }}">Lihat Demo</a>
+      {% endif %}
+    </div>
+    {% if credential_type %}
+      <p class="connected"><span></span>Terhubung melalui <strong>{{ credential_type }}</strong></p>
+    {% else %}
+      <p class="connected"><span></span>Mode demo tersedia tanpa akun YouTube Music</p>
+    {% endif %}
+  </div>
+  <div class="hero-panel">
+    <div class="panel-header">
+      <span>Live curation board</span>
+      <span class="pill">Draft aman</span>
+    </div>
+    <div class="signal-row">
+      <span>283 lagu terbaca</span>
+      <span>12 genre disarankan</span>
+      <span>0 perubahan sebelum review</span>
+    </div>
+    <article class="sample-group">
+      <div>
+        <small>Indie Pop</small>
+        <strong>Nama playlist</strong>
+      </div>
+      <span class="sample-input">Minggu Pagi</span>
+      <p>NIKI, Laufey, beabadoobee</p>
+    </article>
+    <article class="sample-group accent">
+      <div>
+        <small>Electronic</small>
+        <strong>Nama playlist</strong>
+      </div>
+      <span class="sample-input">Night Drive</span>
+      <p>ODESZA, M83, Petit Biscuit</p>
+    </article>
+    <article class="sample-group glass">
+      <div>
+        <small>Classical</small>
+        <strong>Review manual</strong>
+      </div>
+      <span class="sample-input">Focus Piano</span>
+      <p>Chopin, Debussy, Ravel</p>
+    </article>
+  </div>
+</section>
+<section class="steps">
+  <article><span>01</span><h2>Connect</h2><p>Hubungkan akun YouTube Music dengan OAuth atau cookie manual.</p></article>
+  <article><span>02</span><h2>Review</h2><p>AI menyarankan genre; kamu bisa pakai nama rekomendasi atau ubah sendiri.</p></article>
+  <article><span>03</span><h2>Publish</h2><p>Playlist dibuat bertahap setelah kamu memberi persetujuan final.</p></article>
+</section>
+{% endblock %}

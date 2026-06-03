@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Playlist Selesai - Playlist Curator{% endblock %}
+{% block content %}
+<section class="done-panel">
+  <p class="eyebrow">Selesai</p>
+  <h1>{% if demo %}Simulasi berhasil{% else %}Playlist Anda sudah tersusun{% endif %}</h1>
+  {% if demo %}<p>Ini mode demo; tidak ada perubahan pada YouTube Music.</p>{% endif %}
+  <div class="result-list">
+    {% for result in results %}
+      <article>
+        <div>
+          <h2>{{ result.name }}</h2>
+          <p>{{ result.added }} dari {{ result.selected }} lagu ditambahkan.</p>
+        </div>
+        <span class="result-tag">{{ 'Baru' if result.created else 'Sudah ada' }}</span>
+      </article>
+    {% endfor %}
+  </div>
+  <a class="button secondary" href="{{ url_for('main.index') }}">Kembali ke Beranda</a>
+</section>
+{% endblock %}
+

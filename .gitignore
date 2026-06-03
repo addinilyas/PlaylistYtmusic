@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+.vercel/
+account/*
+!account/.gitkeep
+data/auth/*
+!data/auth/.gitkeep
+data/drafts/*
+!data/drafts/.gitkeep
+data/*.log
+*.log
+*.sqlite
+*.sqlite3
+instance/
+*.pyc

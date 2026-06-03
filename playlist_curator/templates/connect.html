@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Hubungkan Akun - Playlist Curator{% endblock %}
+{% block content %}
+<section class="page-heading narrow">
+  <p class="eyebrow">Langkah 1</p>
+  <h1>Hubungkan YouTube Music</h1>
+  <p>Hubungkan sesi yang sudah login untuk membaca playlist Anda. Aplikasi tidak pernah meminta password.</p>
+</section>
+
+<section class="connect-modal">
+  <h2>Hubungkan akun</h2>
+  <p class="modal-copy">Pilih cara masuk. Login Google akan membuka halaman YouTube Music, atau tempel cookie secara manual.</p>
+
+  {% if oauth_configured %}
+    <form action="{{ url_for('main.oauth_start') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="auth-choice google-choice" type="submit">
+        <span>G</span>
+        Login dengan Google
+      </button>
+    </form>
+  {% elif managed_login_available %}
+    <form action="{{ url_for('main.managed_login_start') }}" method="post" data-managed-login-form>
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <input
+        type="hidden"
+        name="detected_browser"
+        value="{{ detected_browser.id if detected_browser else 'auto' }}"
+        data-detected-browser
+      >
+      <button class="auth-choice google-choice" type="submit">
+        <span>G</span>
+        Login dengan Google
+      </button>
+    </form>
+  {% else %}
+    <button class="auth-choice google-choice disabled-choice" type="button" disabled>
+      <span>G</span>
+      Login dengan Google belum dikonfigurasi
+    </button>
+    <p class="input-help center-text">Untuk versi online, isi OAuth Google resmi di environment hosting.</p>
+  {% endif %}
+
+  <div class="or-divider"><span></span><strong>atau</strong><span></span></div>
+
+  <details class="manual-login-panel" open>
+    <summary>Manual dengan cookie</summary>
+    <form class="cookie-form" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="account_name">Nama akun <span class="optional-label">opsional</span></label>
+      <input id="account_name" name="account_name" type="text" maxlength="80" placeholder="Kosongkan untuk pakai nama channel">
+      <label for="cookie_raw">Cookie YouTube Music</label>
+      <textarea id="cookie_raw" name="cookie_raw" rows="5" required placeholder="Tempel satu baris cookie di sini, misalnya: VISITOR_INFO1_LIVE=...; __Secure-3PAPISID=...;"></textarea>
+      <button class="button primary full" type="submit">Hubungkan dengan Cookie</button>
+    </form>
+  </details>
+</section>
+
+{% if credential_type %}
+  <p class="connected connected-center"><span></span>Akun aktif: <strong>{{ credential_type }}</strong></p>
+{% endif %}
+
+<div class="advanced-connect">
+  {% if accounts %}
+    <section class="accounts-surface">
+      <div class="accounts-heading">
+        <h2>Akun tersimpan</h2>
+        <p>Pilih akun yang akan dipakai atau hapus sesi yang sudah tidak dibutuhkan.</p>
+      </div>
+      <div class="account-list">
+        {% for account in accounts %}
+          <article class="account-row">
+            <div class="account-identity">
+              <div>
+                <strong>{{ account.name }}</strong>
+                {% if account.youtube_name %}
+                  <small>Terdeteksi: {{ account.youtube_name }}{% if account.youtube_handle %} ({{ account.youtube_handle }}){% endif %}</small>
+                {% else %}
+                  <small>Profil Google ke-{{ (account.authuser|default('0')|int) + 1 }} - verifikasi ulang untuk melihat identitas</small>
+                {% endif %}
+              </div>
+              {% if account.active %}<span class="active-tag">Aktif</span>{% endif %}
+            </div>
+            <div class="account-controls">
+              {% if not account.active %}
+                <form action="{{ url_for('main.activate_account', account_id=account.id) }}" method="post">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <button class="small-button use" type="submit">Pakai</button>
+                </form>
+              {% endif %}
+              <details class="rename-popover">
+                <summary>Ubah nama</summary>
+                <form action="{{ url_for('main.rename_account', account_id=account.id) }}" method="post">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <input name="account_name" type="text" value="{{ account.name }}" maxlength="80" required>
+                  <button class="small-button use" type="submit">Simpan</button>
+                </form>
+              </details>
+              <form action="{{ url_for('main.detect_google_profiles', account_id=account.id) }}" method="post">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <button class="small-button use" type="submit">Pilih channel</button>
+              </form>
+              <form action="{{ url_for('main.delete_account', account_id=account.id) }}" method="post" onsubmit="return confirm('Hapus sesi akun ini dari komputer?');">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="small-button danger" type="submit">Hapus</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+  <details class="setup-details">
+    <summary>Bagaimana menemukan cookie? <span>langkah singkat</span></summary>
+    <div class="details-content">
+      <p>Gunakan cookie hanya untuk prototipe pribadi di komputermu. Kamu tidak perlu menyalin request header.</p>
+      <ol class="instruction-list">
+        <li>Buka <a href="https://music.youtube.com/" target="_blank" rel="noreferrer">YouTube Music</a> yang sudah login.</li>
+        <li>Buka penyimpanan cookie browser untuk domain <code>music.youtube.com</code>.</li>
+        <li>Salin deretan cookie, pastikan ada nama <code>__Secure-3PAPISID</code>, lalu tempel pada kotak di atas.</li>
+        <li>Aplikasi akan menampilkan semua channel YouTube Music yang terdeteksi; pilih nama channel yang benar.</li>
+      </ol>
+    </div>
+  </details>
+  <details class="setup-details">
+    <summary>Kenapa login dibuka di jendela khusus? <span>batas browser</span></summary>
+    <div class="details-content">
+      <p>Browser tidak mengizinkan website lokal membaca cookie milik domain lain langsung dari redirect. Karena itu opsi pertama membuka jendela khusus dari browser yang sedang dipakai jika bisa dideteksi. Setelah Anda login di jendela itu, aplikasi dapat membaca cookie dari sesi tersebut tanpa perlu menyalin header manual.</p>
+    </div>
+  </details>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (() => {
+    const detectBrowser = async () => {
+      const brands = (navigator.userAgentData?.brands || [])
+        .map((brand) => brand.brand.toLowerCase())
+        .join(" ");
+      const userAgent = navigator.userAgent || "";
+
+      if (navigator.brave && await navigator.brave.isBrave()) return "brave";
+      if (brands.includes("brave")) return "brave";
+      if (brands.includes("microsoft edge") || /Edg\//.test(userAgent)) return "edge";
+      if (brands.includes("opera") || /OPR\//.test(userAgent) || /Opera/.test(userAgent)) return "opera";
+      if (/Chrome\//.test(userAgent) || /CriOS/.test(userAgent)) return "chrome";
+      return "auto";
+    };
+
+    const applyDetectedBrowser = (browserId) => {
+      document.querySelectorAll("[data-detected-browser]").forEach((field) => {
+        field.value = browserId;
+      });
+    };
+
+    detectBrowser().then(applyDetectedBrowser).catch(() => applyDetectedBrowser("auto"));
+
+    document.querySelectorAll("[data-managed-login-form]").forEach((form) => {
+      form.addEventListener("submit", async (event) => {
+        const field = form.querySelector("[data-detected-browser]");
+        if (!field || field.value !== "auto") return;
+        event.preventDefault();
+        field.value = await detectBrowser().catch(() => "auto");
+        HTMLFormElement.prototype.submit.call(form);
+      });
+    });
+  })();
+</script>
+{% endblock %}
